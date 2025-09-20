@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: nexus-battle-db
+    environment:
+      MYSQL_DATABASE: nexus_battle_iv
+      MYSQL_ROOT_PASSWORD: Ti1097096174*
+    ports:
+      - "3308:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    image: camanrofo34/nexus-battle-iv-users
+    container_name: nexus-battle-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/nexus_battle_iv
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Ti1097096174*
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: "true"
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.MySQL8Dialect
+      SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL: "true"
+      SPRING_JPA_PROPERTIES_HIBERNATE_USE_SQL_COMMENTS: "true"
+      JWT_SECRET: astringsecretatleast256bitslongbutwithoudslashesorothers
+      JWT_EXPIRATION: 86400000
+    ports:
+      - "8080:8080"
+    restart: on-failure
+    volumes:
+      - ./src/main/resources/keys/nexus-battle-game.json:/app/src/main/resources/keys/nexus-battle-game.json:ro
+
+volumes:
+  db_data:
